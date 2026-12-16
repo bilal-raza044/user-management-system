@@ -56,4 +56,20 @@ class UserModel extends Model
 
         return $this;
     }
+
+    /**
+     * Sorts by last name or age, descending with a leading "-". Anything else means newest first.
+     */
+    public function sort(string $sort): static
+    {
+        $columns   = ['last_name' => ['last_name', 'first_name'], 'age' => ['age']];
+        $direction = str_starts_with($sort, '-') ? 'DESC' : 'ASC';
+
+        foreach ($columns[ltrim($sort, '-')] ?? [] as $column) {
+            $this->orderBy($column, $direction);
+        }
+
+        // Equal values need a fixed order, or users could repeat or go missing between pages.
+        return $this->orderBy('id', 'DESC');
+    }
 }

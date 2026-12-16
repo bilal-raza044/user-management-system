@@ -112,12 +112,12 @@ final class UserApiTest extends CIUnitTestCase
         $this->assertSame('ada@example.com', $this->json($response)['data']['email']);
     }
 
-    public function testListSearchesAndPaginates(): void
+    public function testListSearchesSortsAndPaginates(): void
     {
         for ($i = 1; $i <= 12; $i++) {
             $this->addUser(['email' => "ada{$i}@example.com"]);
         }
-        $this->addUser(['first_name' => 'Alan', 'last_name' => 'Turing', 'email' => 'alan@example.com']);
+        $this->addUser(['first_name' => 'Alan', 'last_name' => 'Turing', 'email' => 'alan@example.com', 'age' => 20]);
 
         $page = $this->json($this->call('GET', 'api/users', ['q' => 'ada love', 'page' => 2, 'per_page' => 5]));
         $this->assertCount(5, $page['data']);
@@ -126,6 +126,11 @@ final class UserApiTest extends CIUnitTestCase
         $beyond = $this->json($this->call('GET', 'api/users', ['q' => 'turing', 'page' => 99]));
         $this->assertSame('alan@example.com', $beyond['data'][0]['email']);
         $this->assertSame(1, $beyond['meta']['page']);
+
+        foreach (['last_name' => 'ada12', '-age' => 'ada12', 'age' => 'alan', 'unknown' => 'alan'] as $sort => $first) {
+            $sorted = $this->json($this->call('GET', 'api/users', ['sort' => $sort]));
+            $this->assertSame("{$first}@example.com", $sorted['data'][0]['email'], "sort={$sort}");
+        }
     }
 
     public function testPutReplacesUserAndKeepsOwnEmail(): void

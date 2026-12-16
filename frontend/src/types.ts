@@ -21,6 +21,15 @@ export interface UserPage {
   meta: { page: number; per_page: number; total: number; last_page: number };
 }
 
+export const SORTS = {
+  '': 'Newest first',
+  last_name: 'Last name, A to Z',
+  '-last_name': 'Last name, Z to A',
+  age: 'Youngest first',
+  '-age': 'Oldest first',
+};
+export type Sort = keyof typeof SORTS;
+
 export interface UserStats {
   total: number;
   new_this_month: number;

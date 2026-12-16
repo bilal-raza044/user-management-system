@@ -4,7 +4,7 @@ import Pagination from './components/Pagination';
 import StatCards from './components/StatCards';
 import UserFormDialog from './components/UserFormDialog';
 import UserTable from './components/UserTable';
-import type { User } from './types';
+import { SORTS, type Sort, type User } from './types';
 import { useUsers } from './useUsers';
 
 type Dialog = { type: 'create' } | { type: 'edit' | 'delete'; user: User } | null;
@@ -18,10 +18,11 @@ function describeResults(total: number, query: string) {
 export default function App() {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<Sort>('');
   const [page, setPage] = useState(1);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [notice, setNotice] = useState('');
-  const { users, stats, loading, error, reload } = useUsers(query, page);
+  const { users, stats, loading, error, reload } = useUsers(query, sort, page);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -48,6 +49,7 @@ export default function App() {
     // The newest user is first on page 1 of the unfiltered list.
     setSearch('');
     setQuery('');
+    setSort('');
     setPage(1);
     finish(`${user.first_name} ${user.last_name} was added.`);
   }
@@ -75,9 +77,27 @@ export default function App() {
 
       <main>
         <section className="panel" aria-label="Users">
-          <h2 className="results" aria-live="polite">
-            {loading ? 'Loading…' : error || !users ? 'Users' : describeResults(users.meta.total, query)}
-          </h2>
+          <div className="results">
+            <h2 aria-live="polite">
+              {loading ? 'Loading…' : error || !users ? 'Users' : describeResults(users.meta.total, query)}
+            </h2>
+            <label>
+              Sort by
+              <select
+                value={sort}
+                onChange={(e) => {
+                  setSort(e.target.value as Sort);
+                  setPage(1);
+                }}
+              >
+                {Object.entries(SORTS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
           {error && (
             <div className="alert" role="alert">

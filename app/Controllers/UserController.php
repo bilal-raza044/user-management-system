@@ -18,15 +18,16 @@ class UserController extends ResourceController
     public function index()
     {
         $query   = $this->request->getGet('q');
+        $sort    = $this->request->getGet('sort');
         $perPage = min(100, max(1, (int) ($this->request->getGet('per_page') ?? 10)));
 
-        $this->model->search(is_string($query) ? $query : '');
+        $this->model->search(is_string($query) ? $query : '')->sort(is_string($sort) ? $sort : '');
         $total    = $this->model->countAllResults(false);
         $lastPage = max(1, (int) ceil($total / $perPage));
         $page     = min($lastPage, max(1, (int) $this->request->getGet('page')));
 
         return $this->respond([
-            'data' => $this->model->orderBy('id', 'DESC')->findAll($perPage, ($page - 1) * $perPage),
+            'data' => $this->model->findAll($perPage, ($page - 1) * $perPage),
             'meta' => [
                 'page'      => $page,
                 'per_page'  => $perPage,

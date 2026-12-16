@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { getUserStats, listUsers } from './api';
-import type { UserPage, UserStats } from './types';
+import type { Sort, UserPage, UserStats } from './types';
 
 /** Loads the list and the statistics. Aborting the previous request stops an old response from replacing a newer one. */
-export function useUsers(query: string, page: number) {
+export function useUsers(query: string, sort: Sort, page: number) {
   const [users, setUsers] = useState<UserPage | null>(null);
   const [stats, setStats] = useState<UserStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -14,7 +14,7 @@ export function useUsers(query: string, page: number) {
     const controller = new AbortController();
     setLoading(true);
     setError('');
-    listUsers(query, page, controller.signal)
+    listUsers(query, sort, page, controller.signal)
       .then(setUsers)
       .catch((e: Error) => {
         if (!controller.signal.aborted) setError(e.message);
@@ -23,7 +23,7 @@ export function useUsers(query: string, page: number) {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [query, page, version]);
+  }, [query, sort, page, version]);
 
   useEffect(() => {
     const controller = new AbortController();

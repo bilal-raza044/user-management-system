@@ -83,7 +83,7 @@ All paths are relative to `http://localhost:8080/api`. Requests and responses ar
 
 | Method | Path | Success | Errors |
 |--------|------|---------|--------|
-| GET | `/users?q=&page=1&per_page=10` | 200 | |
+| GET | `/users?q=&sort=&page=1&per_page=10` | 200 | |
 | GET | `/users/{id}` | 200 | 404 |
 | POST | `/users` | 201 | 400, 422 |
 | PUT | `/users/{id}` | 200 | 400, 404, 422 |
@@ -92,6 +92,7 @@ All paths are relative to `http://localhost:8080/api`. Requests and responses ar
 | GET | `/dashboard/users` | 200 | |
 
 - `q` matches first name, last name, email and telephone. Every word must match.
+- `sort` is `last_name` or `age`, with a leading `-` for descending order. Without it, the newest users come first.
 - `per_page` is limited to 100. A page past the end returns the last page.
 - PUT replaces the whole user, so all required fields must be sent and an omitted `telephone` is cleared. PATCH changes only the fields sent.
 

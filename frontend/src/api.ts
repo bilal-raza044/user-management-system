@@ -1,4 +1,4 @@
-import type { FieldErrors, User, UserInput, UserPage, UserStats } from './types';
+import type { FieldErrors, Sort, User, UserInput, UserPage, UserStats } from './types';
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -34,8 +34,8 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   throw new ApiError(body?.messages?.error ?? `The server returned an error (${response.status}).`);
 }
 
-export function listUsers(query: string, page: number, signal: AbortSignal) {
-  const params = new URLSearchParams({ q: query, page: String(page) });
+export function listUsers(query: string, sort: Sort, page: number, signal: AbortSignal) {
+  const params = new URLSearchParams({ q: query, sort, page: String(page) });
   return request<UserPage>(`/users?${params}`, { signal });
 }
 
