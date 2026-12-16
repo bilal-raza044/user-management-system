@@ -127,7 +127,7 @@ php spark db:create user_management_test
 composer test
 ```
 
-Frontend: validation tests, then type check and production build:
+Frontend: unit tests, then type check and production build:
 
 ```bash
 cd frontend

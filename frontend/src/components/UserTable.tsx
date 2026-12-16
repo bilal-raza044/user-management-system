@@ -1,22 +1,28 @@
 import type { User } from '../types';
+import Highlight from './Highlight';
 
 interface Props {
   users: User[];
+  query: string;
   busy: boolean;
-  emptyText: string;
   onEdit: (user: User) => void;
   onDelete: (user: User) => void;
 }
 
-export default function UserTable({ users, busy, emptyText, onEdit, onDelete }: Props) {
-  if (users.length === 0) return <p className="empty">{emptyText}</p>;
+export default function UserTable({ users, query, busy, onEdit, onDelete }: Props) {
+  if (users.length === 0) {
+    return (
+      <p className="empty">
+        {query ? 'Check the spelling, or search for part of the name, email or telephone.' : 'Add the first user to start the list.'}
+      </p>
+    );
+  }
 
   return (
     <table aria-busy={busy}>
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Email</th>
+          <th>Name and email</th>
           <th>Telephone</th>
           <th>Gender</th>
           <th className="number">Age</th>
@@ -30,9 +36,25 @@ export default function UserTable({ users, busy, emptyText, onEdit, onDelete }: 
           const name = `${user.first_name} ${user.last_name}`;
           return (
             <tr key={user.id}>
-              <td className="name">{name}</td>
-              <td data-label="Email">{user.email}</td>
-              <td data-label="Telephone">{user.telephone ?? '–'}</td>
+              <td>
+                <div className="person">
+                  <span className="initials" aria-hidden="true">
+                    {user.first_name[0]}
+                    {user.last_name[0]}
+                  </span>
+                  <div>
+                    <div className="name">
+                      <Highlight text={name} query={query} />
+                    </div>
+                    <div className="email">
+                      <Highlight text={user.email} query={query} />
+                    </div>
+                  </div>
+                </div>
+              </td>
+              <td data-label="Telephone">
+                <span>{user.telephone ? <Highlight text={user.telephone} query={query} /> : '–'}</span>
+              </td>
               <td data-label="Gender" className="capitalize">
                 {user.gender}
               </td>

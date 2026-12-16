@@ -9,6 +9,12 @@ import { useUsers } from './useUsers';
 
 type Dialog = { type: 'create' } | { type: 'edit' | 'delete'; user: User } | null;
 
+function describeResults(total: number, query: string) {
+  if (!query) return total ? 'All users' : 'No users yet';
+  if (total === 0) return `No users match “${query}”`;
+  return `${total.toLocaleString('en')} ${total === 1 ? 'user matches' : 'users match'} “${query}”`;
+}
+
 export default function App() {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
@@ -48,27 +54,30 @@ export default function App() {
 
   return (
     <>
-      <header className="topbar">
-        <h1>User Management</h1>
-        <button className="button primary" onClick={() => setDialog({ type: 'create' })}>
-          Add user
-        </button>
+      <header className="band">
+        <div className="topbar">
+          <h1>User Management</h1>
+          <button className="button" onClick={() => setDialog({ type: 'create' })}>
+            Add user
+          </button>
+        </div>
+        <input
+          type="search"
+          className="search"
+          spellCheck={false}
+          aria-label="Search users"
+          placeholder={`Search ${stats ? stats.total.toLocaleString('en') : ''} users by name, email or telephone`}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <StatCards stats={stats} />
       </header>
 
       <main>
-        <StatCards stats={stats} />
-
         <section className="panel" aria-label="Users">
-          <div className="toolbar">
-            <input
-              type="search"
-              aria-label="Search users"
-              placeholder="Search by name, email or telephone"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-            {loading && <span role="status">Loading…</span>}
-          </div>
+          <h2 className="results" aria-live="polite">
+            {loading ? 'Loading…' : error || !users ? 'Users' : describeResults(users.meta.total, query)}
+          </h2>
 
           {error && (
             <div className="alert" role="alert">
@@ -84,7 +93,7 @@ export default function App() {
               <UserTable
                 users={users.data}
                 busy={loading}
-                emptyText={query ? `No users match "${query}".` : 'There are no users yet.'}
+                query={query}
                 onEdit={(user) => setDialog({ type: 'edit', user })}
                 onDelete={(user) => setDialog({ type: 'delete', user })}
               />

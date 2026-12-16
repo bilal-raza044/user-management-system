@@ -7,7 +7,7 @@
     "build": "tsc && vite build",
     "build:xampp": "tsc && vite build --mode xampp --base=./ --outDir ../public/ui --emptyOutDir",
     "preview": "vite preview",
-    "test": "node --test src/validation.test.ts"
+    "test": "node --test src/validation.test.ts src/splitMatches.test.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
