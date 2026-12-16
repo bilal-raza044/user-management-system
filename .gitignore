@@ -127,3 +127,6 @@ _modules/*
 
 # Submission document, contains personal details
 /Developer_Technical_Test*.docx
+
+# Output of "npm run build:xampp"
+/public/ui/

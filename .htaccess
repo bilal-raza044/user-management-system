@@ -1,0 +1,9 @@
+# Used when the whole project sits in an Apache document root, such as C:\xampp\htdocs.
+# Only public/ may be reached, otherwise .env and the source code would be downloadable.
+
+# The app has no login, so only this computer may open it.
+Require local
+
+RewriteEngine On
+RewriteRule ^$ %{REQUEST_URI}ui/ [R=302,L]
+RewriteRule ^(.*)$ public/$1 [L]

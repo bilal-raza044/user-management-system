@@ -47,6 +47,25 @@ npm run dev
 
 Open `http://localhost:3000`.
 
+### Running from XAMPP's htdocs
+
+Instead of the two development servers, Apache can serve everything from one address. Place the project in `C:\xampp\htdocs\user-management-system`, complete the database steps above, and set this in `.env`. Production mode matters here, because development error pages print the database settings:
+
+```env
+CI_ENVIRONMENT = production
+app.baseURL = 'http://localhost/user-management-system/'
+```
+
+Build the frontend, then start Apache and MySQL in the XAMPP Control Panel:
+
+```bash
+cd frontend
+npm install
+npm run build:xampp
+```
+
+Open `http://localhost/user-management-system/`. Run the build again after changing the frontend. If the folder has another name, change it in `frontend/.env.xampp` too. The root `.htaccess` exposes only `public/`, and only to the local computer.
+
 ### Environment variables
 
 | File | Variable | Purpose |
